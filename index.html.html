@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little something for you 🌸</title>
+<meta name="claude:search" content="A soft pink, pookie-themed interactive love-note page. A small bud blooms when tapped and a gentle poem reveals line by line with floating petals. Looks like a cute digital greeting card.">
+<style>
+:root{--bg1:#ffe4ef;--bg2:#ffd0e3;--card:#fff8fb;--ink:#7a2f52;--soft:#b5638b;--accent:#ff7fb0;--accent2:#ffb3d1;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a1428;--bg2:#4d1b36;--card:#5a2342;--ink:#ffe1ee;--soft:#ffb3d1;--accent:#ff7fb0;--accent2:#c95a8a}}
+:root[data-theme="dark"]{--bg1:#3a1428;--bg2:#4d1b36;--card:#5a2342;--ink:#ffe1ee;--soft:#ffb3d1;--accent:#ff7fb0;--accent2:#c95a8a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--ink);font-family:"Quicksand","Poppins",system-ui,sans-serif;overflow-x:hidden;display:flex;align-items:center;justify-content:center}
+.petal{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards;opacity:.8;z-index:0}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.card{position:relative;z-index:1;width:min(92%,440px);background:var(--card);border-radius:28px;padding:32px 24px;text-align:center;box-shadow:0 12px 40px rgba(255,127,176,.35);border:2px dashed var(--accent2);margin:16px 0}
+.screen{display:none;animation:pop .7s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+h1{font-family:"Pacifico","Brush Script MT",cursive;font-weight:400;font-size:2rem;margin:.2em 0;color:var(--ink)}
+p{line-height:1.6;color:var(--soft);margin:.6em 0}
+.big{font-size:4.5rem;display:block;margin:10px 0;cursor:pointer;animation:bob 2.4s ease-in-out infinite;user-select:none}
+@keyframes bob{50%{transform:translateY(-8px) scale(1.05)}}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 28px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(255,127,176,.45);margin-top:14px;transition:transform .2s}
+button:active{transform:scale(.95)}
+.stanza{margin:0 0 18px}
+.line{opacity:0;transform:translateY(8px);transition:all .9s ease;font-size:1.05rem;line-height:1.7;color:var(--ink)}
+.line.show{opacity:1;transform:none}
+.poem{max-height:62vh;overflow-y:auto;padding:4px 4px 8px}
+.hint{font-size:.8rem;opacity:.8}
+.final{font-family:"Pacifico","Brush Script MT",cursive;font-size:1.5rem;color:var(--ink);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="screen on" id="s1">
+    <span class="big" id="gift">🎀</span>
+    <p class="hint">💌🎀💗</p>
+    <button id="open">Open it</button>
+  </div>
+  <div class="screen" id="s2">
+    <p class="hint">👆🌱</p>
+    <span class="big" id="seed">🌱</span>
+    <p id="seedtxt">🌱✨</p>
+  </div>
+  <div class="screen" id="s3">
+    <div class="poem" id="poem"></div>
+    <button id="skip" style="display:none">🌸 👆</button>
+  </div>
+  <div class="screen" id="s4">
+    <span class="big">🌸</span>
+    <h1>🤍⏳🫶</h1>
+    <p class="hint">🌷💗🌷</p>
+    <p class="final" id="sign"></p>
+    <button id="again">🔁🎀</button>
+  </div>
+</div>
+<script>
+var FROM = ""; // put your name here, e.g. "Yours, Rahul"
+var stanzas = [
+ ["Give this flower a chance to bloom","Give this star a spark to shine like the moon","Let this little story unfold its way","Maybe we will find something beautiful someday"],
+ ["No promises of forever, no rush to define","Just a little chance for your heart to know mine","And if the stars align and the feelings grow","Who knows what beautiful things we could know?"],
+ ["So don’t be afraid of what tomorrow may bring","Sometimes the smallest chances become the most beautiful things"]
+];
+function $(i){return document.getElementById(i)}
+function go(n){var a=document.querySelectorAll('.screen');for(var i=0;i<a.length;i++)a[i].classList.remove('on');$(n).classList.add('on')}
+var em=['🌸','💗','🌷','✨','🤍'];
+function petal(){var p=document.createElement('div');p.className='petal';p.textContent=em[Math.floor(Math.random()*em.length)];p.style.left=Math.random()*100+'vw';p.style.fontSize=(14+Math.random()*16)+'px';p.style.animationDuration=(6+Math.random()*6)+'s';document.body.appendChild(p);setTimeout(function(){p.remove()},12500)}
+setInterval(petal,900);
+$('open').onclick=function(){go('s2')};
+$('gift').onclick=function(){go('s2')};
+var stage=0;
+$('seed').onclick=function(){
+  var st=[['🌷','💧☀️'],['🌸','💗🌸💗']];
+  if(stage<2){$('seed').textContent=st[stage][0];$('seedtxt').textContent=st[stage][1];stage++;
+    if(stage===2)setTimeout(startPoem,1400)}
+};
+var timers=[];
+function startPoem(){
+  go('s3');var box=$('poem');box.innerHTML='';$('skip').style.display='none';
+  var els=[],t=500;
+  stanzas.forEach(function(s){var d=document.createElement('div');d.className='stanza';
+    s.forEach(function(l){var e=document.createElement('div');e.className='line';e.textContent=l;d.appendChild(e);els.push([e,t]);t+=1700});
+    box.appendChild(d);t+=700});
+  els.forEach(function(x){timers.push(setTimeout(function(){x[0].classList.add('show');x[0].scrollIntoView({behavior:'smooth',block:'nearest'})},x[1]))});
+  timers.push(setTimeout(function(){$('skip').style.display='inline-block'},t));
+}
+$('skip').onclick=function(){$('sign').textContent=FROM;go('s4')};
+$('again').onclick=function(){timers.forEach(clearTimeout);timers=[];stage=0;$('seed').textContent='🌱';$('seedtxt').textContent='🌱✨';go('s2')};
+</script>
+</body>
+</html>
